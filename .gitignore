@@ -14,6 +14,11 @@ obj/
 *.user
 .vs/
 
+# Local secrets (docker compose)
+.env
+.env.*
+!.env.example
+
 # OS
 .DS_Store
 Thumbs.db
