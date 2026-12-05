@@ -1,10 +1,12 @@
 namespace LuminoSec.Api.Ai;
 
-// TODO: move these into AWS Secrets Manager (or Parameter Store) once the
-// API is deployed, and read them at startup via the ECS task role — hardcoded
-// defaults here only for the local/"simplest possible" Bedrock integration.
+// Bound from the "Bedrock" section of appsettings.json (defaults below are
+// the fallback). Not secrets — model IDs and limits — so plain configuration
+// is fine; credentials come from IAM (profile locally, task role on ECS).
 internal sealed class BedrockOptions
 {
+    public const string SectionName = "Bedrock";
+
     public string ModelId { get; init; } = "global.anthropic.claude-sonnet-4-5-20250929-v1:0";
 
     public string AnthropicVersion { get; init; } = "bedrock-2023-05-31";
