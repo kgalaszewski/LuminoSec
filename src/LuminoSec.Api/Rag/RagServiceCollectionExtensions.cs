@@ -1,3 +1,4 @@
+using LuminoSec.Api.Rag.Ingestion;
 using Microsoft.EntityFrameworkCore;
 
 namespace LuminoSec.Api.Rag;
@@ -14,6 +15,8 @@ internal static class RagServiceCollectionExtensions
 
         services.AddDbContext<LuminoSecDbContext>(options =>
             options.UseNpgsql(connectionString, npgsql => npgsql.UseVector()));
+
+        services.AddScoped<RagSeeder>();
 
         return services;
     }
