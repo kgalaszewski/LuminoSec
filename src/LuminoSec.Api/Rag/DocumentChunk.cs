@@ -1,3 +1,4 @@
+using NpgsqlTypes;
 using Pgvector;
 
 namespace LuminoSec.Api.Rag;
@@ -18,4 +19,9 @@ internal sealed class DocumentChunk
     public required string ContentHash { get; init; }
 
     public required Vector Embedding { get; init; }
+
+    // Full-text search index data (stemmed English lexemes of Content). A STORED
+    // generated column: PostgreSQL computes it on INSERT/UPDATE (and for existing
+    // rows when the column is added), so the seeder never sets it.
+    public NpgsqlTsVector SearchVector { get; private set; } = null!;
 }

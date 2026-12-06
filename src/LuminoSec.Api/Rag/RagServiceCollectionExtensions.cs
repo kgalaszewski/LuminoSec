@@ -1,3 +1,4 @@
+using LuminoSec.Api.Configuration;
 using LuminoSec.Api.Rag.Ingestion;
 using LuminoSec.Api.Rag.Retrieval;
 using Microsoft.EntityFrameworkCore;
@@ -17,9 +18,7 @@ internal static class RagServiceCollectionExtensions
         services.AddDbContext<LuminoSecDbContext>(options =>
             options.UseNpgsql(connectionString, npgsql => npgsql.UseVector()));
 
-        var ragOptions = configuration.GetSection(RagOptions.SectionName).Get<RagOptions>() ?? new RagOptions();
-        ragOptions.Validate();
-        services.AddSingleton(ragOptions);
+        services.AddSingleton(configuration.GetRequiredOptions<RagOptions>(RagOptions.SectionName));
 
         services.AddScoped<RagSeeder>();
         services.AddScoped<IDocumentRetriever, DocumentRetriever>();

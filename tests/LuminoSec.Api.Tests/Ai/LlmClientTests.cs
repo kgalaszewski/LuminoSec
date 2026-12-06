@@ -22,7 +22,7 @@ public class LlmClientTests
             {
                 Body = new MemoryStream(Encoding.UTF8.GetBytes(responseJson))
             });
-        var sut = new LlmClient(bedrockRuntime, new BedrockOptions(), NullLogger<LlmClient>.Instance);
+        var sut = new LlmClient(bedrockRuntime, new BedrockOptions { ModelId = "test-model", AnthropicVersion = "bedrock-2023-05-31", MaxTokens = 1024 }, NullLogger<LlmClient>.Instance);
 
         // Act
         var result = await sut.InvokeAsync("any prompt");
@@ -39,7 +39,7 @@ public class LlmClientTests
         bedrockRuntime
             .InvokeModelAsync(Arg.Any<InvokeModelRequest>(), Arg.Any<CancellationToken>())
             .ThrowsAsync(new InvalidOperationException("boom"));
-        var sut = new LlmClient(bedrockRuntime, new BedrockOptions(), NullLogger<LlmClient>.Instance);
+        var sut = new LlmClient(bedrockRuntime, new BedrockOptions { ModelId = "test-model", AnthropicVersion = "bedrock-2023-05-31", MaxTokens = 1024 }, NullLogger<LlmClient>.Instance);
 
         // Act & Assert
         await Assert.ThrowsAsync<InvalidOperationException>(() => sut.InvokeAsync("any prompt"));

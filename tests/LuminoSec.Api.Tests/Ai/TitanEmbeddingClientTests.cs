@@ -12,7 +12,7 @@ namespace LuminoSec.Api.Tests.Ai;
 public class TitanEmbeddingClientTests
 {
     private readonly IAmazonBedrockRuntime _bedrockRuntime = Substitute.For<IAmazonBedrockRuntime>();
-    private readonly EmbeddingOptions _options = new();
+    private readonly EmbeddingOptions _options = new() { ModelId = "amazon.titan-embed-text-v2:0" };
 
     private TitanEmbeddingClient CreateSut() =>
         new(_bedrockRuntime, _options, NullLogger<TitanEmbeddingClient>.Instance);

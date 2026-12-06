@@ -26,6 +26,12 @@ internal sealed class LuminoSecDbContext(DbContextOptions<LuminoSecDbContext> op
             chunk.HasIndex(c => c.Embedding)
                 .HasMethod("hnsw")
                 .HasOperators("vector_cosine_ops");
+
+            // Keyword side of hybrid search: to_tsvector('english', "Content") as a
+            // generated column + GIN (inverted) index: lexeme -> rows containing it.
+            chunk.HasGeneratedTsVectorColumn(c => c.SearchVector, "english", c => new { c.Content })
+                .HasIndex(c => c.SearchVector)
+                .HasMethod("GIN");
         });
     }
 }

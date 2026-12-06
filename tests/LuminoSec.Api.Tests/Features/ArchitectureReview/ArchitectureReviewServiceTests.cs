@@ -26,7 +26,7 @@ public class ArchitectureReviewServiceTests
             {
                 Body = new MemoryStream(Encoding.UTF8.GetBytes(responseJson))
             });
-        var llmClient = new LlmClient(bedrockRuntime, new BedrockOptions(), NullLogger<LlmClient>.Instance);
+        var llmClient = new LlmClient(bedrockRuntime, new BedrockOptions { ModelId = "test-model", AnthropicVersion = "bedrock-2023-05-31", MaxTokens = 1024 }, NullLogger<LlmClient>.Instance);
         var sut = new ArchitectureReviewService(
             llmClient,
             NoContextRetriever(),
@@ -53,7 +53,7 @@ public class ArchitectureReviewServiceTests
         bedrockRuntime
             .InvokeModelAsync(Arg.Any<InvokeModelRequest>(), Arg.Any<CancellationToken>())
             .ThrowsAsync(new InvalidOperationException("boom"));
-        var llmClient = new LlmClient(bedrockRuntime, new BedrockOptions(), NullLogger<LlmClient>.Instance);
+        var llmClient = new LlmClient(bedrockRuntime, new BedrockOptions { ModelId = "test-model", AnthropicVersion = "bedrock-2023-05-31", MaxTokens = 1024 }, NullLogger<LlmClient>.Instance);
         var sut = new ArchitectureReviewService(
             llmClient,
             NoContextRetriever(),

@@ -1,6 +1,7 @@
 using Amazon;
 using Amazon.BedrockRuntime;
 using Amazon.Runtime.Credentials;
+using LuminoSec.Api.Configuration;
 
 namespace LuminoSec.Api.Ai;
 
@@ -19,10 +20,10 @@ internal static class AiServiceCollectionExtensions
                 DefaultAWSCredentialsIdentityResolver.GetCredentials(),
                 RegionEndpoint.EUCentral1));
 
-        services.AddSingleton(configuration.GetSection(BedrockOptions.SectionName).Get<BedrockOptions>() ?? new BedrockOptions());
+        services.AddSingleton(configuration.GetRequiredOptions<BedrockOptions>(BedrockOptions.SectionName));
         services.AddSingleton<ILlmClient, LlmClient>();
 
-        services.AddSingleton(configuration.GetSection(EmbeddingOptions.SectionName).Get<EmbeddingOptions>() ?? new EmbeddingOptions());
+        services.AddSingleton(configuration.GetRequiredOptions<EmbeddingOptions>(EmbeddingOptions.SectionName));
         services.AddSingleton<IEmbeddingClient, TitanEmbeddingClient>();
 
         return services;
