@@ -30,6 +30,28 @@
   cursor: not-allowed;
 }
 
+.hint {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.hint__counter {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.disclaimer {
+  margin: 0;
+  border-top: 1px solid var(--color-border);
+  padding-top: 0.75rem;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
 .error {
   color: var(--color-danger);
   font-size: 0.9rem;
@@ -73,6 +95,8 @@
 
 .result__summary {
   margin: 0;
+  // The model answers in paragraphs/lists; keep its line breaks (still plain text).
+  white-space: pre-line;
 }
 
 .result__findings {

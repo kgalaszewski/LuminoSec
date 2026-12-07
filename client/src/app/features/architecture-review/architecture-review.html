@@ -2,12 +2,21 @@
   <label for="description">Describe your architecture</label>
   <textarea
     id="description"
-    rows="4"
+    rows="6"
+    [attr.maxlength]="maxDescriptionLength"
     [value]="description()"
     (input)="onDescriptionInput($any($event.target).value)"
   ></textarea>
+  <p class="hint">
+    <span>Do not include passwords, keys, tokens or personal data — the description is sent to an AI model.</span>
+    <span class="hint__counter">{{ descriptionLength() }} / {{ maxDescriptionLength }}</span>
+  </p>
 
-  <button type="button" (click)="runAnalysis()" [disabled]="isAnalyzing()">
+  <button
+    type="button"
+    (click)="runAnalysis()"
+    [disabled]="isAnalyzing() || descriptionLength() === 0"
+  >
     @if (isAnalyzing()) {
       Analyzing…
     } @else {
@@ -16,7 +25,7 @@
   </button>
 
   @if (errorMessage()) {
-    <p class="error">{{ errorMessage() }}</p>
+    <p class="error" role="alert">{{ errorMessage() }}</p>
   }
 
   @if (result(); as r) {
@@ -38,4 +47,10 @@
       </ul>
     </div>
   }
+
+  <p class="disclaimer">
+    AI-generated analysis. It combines the model's general security knowledge with reference
+    material from OWASP ASVS 5.0, may be incomplete or wrong, and does not replace a professional
+    security review.
+  </p>
 </section>
