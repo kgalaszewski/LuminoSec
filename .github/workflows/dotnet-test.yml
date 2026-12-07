@@ -1,0 +1,69 @@
+name: .NET tests
+
+# Builds the API and runs ALL tests (unit + integration) on every pull request to
+# master and on master itself. Integration tests start PostgreSQL + pgvector with
+# Testcontainers — the Docker engine preinstalled on ubuntu runners is enough.
+# No AWS access: embeddings in tests are faked, so no secrets and no OIDC role.
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "data/rag/**"
+      - "LuminoSec.slnx"
+      - ".github/workflows/dotnet-test.yml"
+  push:
+    branches: [master]
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "data/rag/**"
+      - "LuminoSec.slnx"
+      - ".github/workflows/dotnet-test.yml"
+
+# Read-only token: this workflow only reads the code.
+permissions:
+  contents: read
+
+# A new push to the same PR cancels the run that is still going.
+concurrency:
+  group: dotnet-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Build & test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      # NuGetAudit in the csproj files turns known vulnerable packages into
+      # build errors, so restore fails on a vulnerable dependency.
+      - name: Restore
+        run: dotnet restore LuminoSec.slnx
+
+      - name: Build
+        run: dotnet build LuminoSec.slnx --configuration Release --no-restore
+
+      - name: Test
+        run: >
+          dotnet test LuminoSec.slnx --configuration Release --no-build
+          --logger "console;verbosity=normal"
+          --logger "trx;LogFileName=test-results.trx"
+          --results-directory TestResults
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults
+          retention-days: 14

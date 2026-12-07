@@ -1,0 +1,131 @@
+{
+  "description": "Golden set for retrieval evaluation (eval-rag) against the pinned OWASP ASVS 5.0 corpus. expected = requirement ids that a correct retrieval MUST return (recall is measured against these); forbidden = ids from unrelated topics whose presence means noise; offTopic = query outside application security, where the correct answer is NO sources. Expected ids are a human judgement - review them when the corpus changes.",
+  "cases": [
+    {
+      "id": "idor-technical",
+      "query": "The REST API exposes GET /api/invoices/{id}. The handler loads the invoice by id from the database and returns it to any authenticated user without checking who owns it.",
+      "expected": ["8.2.2"],
+      "forbidden": ["11.4.2", "3.3.4", "10.4.1"]
+    },
+    {
+      "id": "idor-business-language",
+      "query": "Customers can view other customers' orders by changing the number in the browser address bar.",
+      "expected": ["8.2.2"],
+      "forbidden": ["11.4.2", "10.4.1"],
+      "note": "Known limitation (vocabulary gap): business language without security terms. Kept on purpose to measure it."
+    },
+    {
+      "id": "md5-passwords",
+      "query": "User passwords are stored in the users table as unsalted MD5 hashes.",
+      "expected": ["11.4.2"],
+      "forbidden": ["8.2.2", "3.3.1", "9.1.1"]
+    },
+    {
+      "id": "md5-passwords-polish",
+      "query": "Hasła użytkowników są przechowywane w bazie danych jako skróty MD5 bez soli.",
+      "expected": ["11.4.2"],
+      "forbidden": ["8.2.2", "3.3.1"],
+      "note": "Polish input: only the vector side can help (the keyword side uses the 'english' configuration)."
+    },
+    {
+      "id": "jwt-signature",
+      "query": "Microservices accept JWT access tokens and read the user id from the payload without verifying the signature; the algorithm from the alg header is trusted.",
+      "expected": ["9.1.1", "9.1.2"],
+      "forbidden": ["11.4.2", "5.2.2"]
+    },
+    {
+      "id": "jwt-audience",
+      "query": "The same JWT issued for the mobile app is also accepted by the payments service and the admin service; the audience claim is never checked.",
+      "expected": ["9.2.3", "10.3.1"],
+      "forbidden": ["11.4.2", "5.2.2"]
+    },
+    {
+      "id": "session-cookie-flags",
+      "query": "The session cookie is set without the HttpOnly and Secure attributes, so client-side JavaScript can read it and it is also sent over HTTP.",
+      "expected": ["3.3.4", "3.3.1"],
+      "forbidden": ["10.4.1", "11.4.2"]
+    },
+    {
+      "id": "sql-injection",
+      "query": "The product search endpoint builds the SQL query by concatenating the text typed by the user into the WHERE clause.",
+      "expected": ["1.2.4"],
+      "forbidden": ["9.1.1", "3.3.4"]
+    },
+    {
+      "id": "stored-xss",
+      "query": "Product reviews written in a WYSIWYG rich text editor are stored and rendered as raw HTML on the product page.",
+      "expected": ["1.3.1"],
+      "forbidden": ["11.4.2", "9.1.1"]
+    },
+    {
+      "id": "file-upload",
+      "query": "Users upload profile pictures. Files are saved under the original file name in a public folder served by the web server, without checking the file type or size.",
+      "expected": ["5.3.1", "5.3.2", "5.2.2"],
+      "forbidden": ["9.1.1", "10.4.1"]
+    },
+    {
+      "id": "ssrf",
+      "query": "The import feature lets the user paste any URL; the backend server downloads the file from that URL and processes it.",
+      "expected": ["1.3.6"],
+      "forbidden": ["11.4.2", "3.3.4"]
+    },
+    {
+      "id": "plain-http-internal",
+      "query": "Internal microservices inside the VPC call each other over plain HTTP without TLS.",
+      "expected": ["12.3.3"],
+      "forbidden": ["11.4.2", "8.2.2"]
+    },
+    {
+      "id": "brute-force-enumeration",
+      "query": "The login form allows unlimited password attempts and returns the message 'user does not exist' for unknown e-mail addresses.",
+      "expected": ["6.3.1", "6.3.8"],
+      "forbidden": ["5.2.2", "12.3.3"]
+    },
+    {
+      "id": "secrets-in-repo",
+      "query": "Database passwords and third-party API keys are kept in appsettings.json, which is committed to the Git repository.",
+      "expected": ["13.3.1"],
+      "forbidden": ["3.3.4", "5.2.2"]
+    },
+    {
+      "id": "verbose-errors",
+      "query": "When an exception occurs, the API returns the full stack trace and the database error message to the client.",
+      "expected": ["16.5.1"],
+      "forbidden": ["3.3.4", "10.4.1"]
+    },
+    {
+      "id": "logout-not-invalidated",
+      "query": "Logout only removes the token from the browser; the server keeps accepting the old session token until it expires after 30 days.",
+      "expected": ["7.4.1"],
+      "forbidden": ["11.4.2", "5.2.2"]
+    },
+    {
+      "id": "cors-reflect-origin",
+      "query": "The API sets Access-Control-Allow-Origin to whatever Origin header the request contains and also allows credentials.",
+      "expected": ["3.4.2"],
+      "forbidden": ["11.4.2", "6.3.1"]
+    },
+    {
+      "id": "oauth-redirect-pkce",
+      "query": "Our OAuth authorization server accepts any redirect_uri that starts with our domain, and public mobile clients use the authorization code flow without PKCE.",
+      "expected": ["10.4.1", "10.4.6"],
+      "forbidden": ["11.4.2", "5.2.2"]
+    },
+    {
+      "id": "token-in-localstorage",
+      "query": "The Angular single-page application keeps the access token and the user's personal data in localStorage.",
+      "expected": ["14.3.3"],
+      "forbidden": ["11.4.2", "12.3.3"]
+    },
+    {
+      "id": "off-topic-pizza",
+      "query": "Recipe for Neapolitan pizza with mozzarella, fresh basil and San Marzano tomatoes.",
+      "offTopic": true
+    },
+    {
+      "id": "off-topic-business",
+      "query": "Quarterly sales meeting agenda: revenue targets, marketing budget and the hiring plan for next year.",
+      "offTopic": true
+    }
+  ]
+}

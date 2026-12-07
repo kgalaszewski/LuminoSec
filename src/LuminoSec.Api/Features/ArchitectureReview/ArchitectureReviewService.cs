@@ -1,4 +1,5 @@
 using LuminoSec.Api.Ai;
+using LuminoSec.Api.Rag.Retrieval;
 using LuminoSec.Api.Rules;
 using LuminoSec.Api.Scoring;
 
@@ -6,6 +7,7 @@ namespace LuminoSec.Api.Features.ArchitectureReview;
 
 internal sealed class ArchitectureReviewService(
     ILlmClient llmClient,
+    IDocumentRetriever documentRetriever,
     IRulesEngine rulesEngine,
     ISecurityScorer securityScorer,
     ILogger<ArchitectureReviewService> logger) : IArchitectureReviewService
@@ -18,18 +20,8 @@ internal sealed class ArchitectureReviewService(
     {
         logger.LogInformation("Analyzing architecture description ({Length} characters)", request.ArchitectureDescription.Length);
 
-        var prompt = $"""
-            You are a cloud security architecture reviewer. Analyze the following
-            system architecture description and provide a concise summary of the
-            main security risks and recommendations. Keep it focused and actionable.
-            If you decide to propose X over Y, explain why X is better than X in terms
-            of security. If there is no risk at all in the given description, don't
-            try to make up something that is not necessary, instead try to propose
-            what could be done to improve the security even more.
-
-            Architecture description:
-            {request.ArchitectureDescription}
-            """;
+        var context = await RetrieveContextAsync(request.ArchitectureDescription, cancellationToken);
+        var prompt = ArchitectureReviewPromptBuilder.Build(request.ArchitectureDescription, context);
 
         string aiSummary;
         IReadOnlyList<RuleFinding> findings;
@@ -51,12 +43,29 @@ internal sealed class ArchitectureReviewService(
             rating = securityScorer.Rate(score);
         }
 
-        logger.LogInformation("Analysis complete: score {Score} ({Rating}), {FindingCount} findings", score, rating, findings.Count);
+        logger.LogInformation(
+            "Analysis complete: score {Score} ({Rating}), {FindingCount} findings, {ContextChunks} knowledge-base excerpts in prompt",
+            score, rating, findings.Count, context.Count);
 
         return new ArchitectureReviewResult(
             score,
             rating,
             aiSummary,
             findings.Select(f => $"[{f.Severity}] {f.RuleId}: {f.Message}").ToList());
+    }
+
+    // RAG only enriches the analysis — it must never break it. If embedding or the
+    // database fails, the review continues without reference material.
+    private async Task<IReadOnlyList<RetrievedChunk>> RetrieveContextAsync(string description, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await documentRetriever.SearchAsync(description, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "Knowledge base retrieval failed — continuing without RAG context");
+            return [];
+        }
     }
 }

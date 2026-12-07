@@ -8,10 +8,15 @@
     <NuGetAuditMode>all</NuGetAuditMode>
     <NuGetAuditLevel>low</NuGetAuditLevel>
     <WarningsAsErrors>$(WarningsAsErrors);NU1902;NU1903;NU1904</WarningsAsErrors>
+    <UserSecretsId>255b83f9-fce8-498d-b746-5c02da9c54b1</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.10" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
     <!-- Pins the transitive Microsoft.OpenApi dependency past GHSA-v5pm-xwqc-g5wc
          (stack-overflow DoS on circular schema refs), fixed in 2.7.5+. -->
     <PackageReference Include="Microsoft.OpenApi" Version="2.7.5" />
@@ -22,10 +27,14 @@
     <!-- Needed at runtime for AssumeRoleAWSCredentials (role_arn +
          source_profile chaining) to call sts:AssumeRole. -->
     <PackageReference Include="AWSSDK.SecurityToken" Version="4.0.100.12" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
+    <PackageReference Include="Pgvector.EntityFrameworkCore" Version="0.3.0" />
   </ItemGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="LuminoSec.Api.Tests" />
+    <!-- Lets NSubstitute (Castle DynamicProxy) mock internal interfaces in tests. -->
+    <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
   </ItemGroup>
 
 </Project>

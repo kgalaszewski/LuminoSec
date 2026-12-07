@@ -1,13 +1,30 @@
+using LuminoSec.Api.Configuration;
+
 namespace LuminoSec.Api.Ai;
 
-// TODO: move these into AWS Secrets Manager (or Parameter Store) once the
-// API is deployed, and read them at startup via the ECS task role — hardcoded
-// defaults here only for the local/"simplest possible" Bedrock integration.
-internal sealed class BedrockOptions
+// Bound from the "Bedrock" section of appsettings.json — the ONLY place these
+// values live (no defaults in code, validated at startup). Not secrets — model
+// IDs and limits — so plain configuration is fine; credentials come from IAM
+// (profile locally, task role on ECS).
+internal sealed class BedrockOptions : IValidatableOptions
 {
-    public string ModelId { get; init; } = "global.anthropic.claude-sonnet-4-5-20250929-v1:0";
+    public const string SectionName = "Bedrock";
 
-    public string AnthropicVersion { get; init; } = "bedrock-2023-05-31";
+    // Inference profile ID, e.g. "eu.anthropic.claude-sonnet-4-6". Bedrock retires
+    // models ("Legacy"), so this is expected to change over time.
+    public required string ModelId { get; init; }
 
-    public int MaxTokens { get; init; } = 1024;
+    public required string AnthropicVersion { get; init; }
+
+    public required int MaxTokens { get; init; }
+
+    public void Validate()
+    {
+        RequiredOptionsExtensions.RequireValue(ModelId, SectionName, nameof(ModelId));
+        RequiredOptionsExtensions.RequireValue(AnthropicVersion, SectionName, nameof(AnthropicVersion));
+        if (MaxTokens is < 1 or > 8192)
+        {
+            throw new InvalidOperationException($"{SectionName}:{nameof(MaxTokens)} must be between 1 and 8192 (was {MaxTokens}).");
+        }
+    }
 }
