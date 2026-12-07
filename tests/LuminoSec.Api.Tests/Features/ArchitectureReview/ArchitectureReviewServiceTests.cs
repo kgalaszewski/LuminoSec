@@ -73,7 +73,7 @@ public class ArchitectureReviewServiceTests
     }
 
     [Fact]
-    public async Task AnalyzeAsync_PassesRetrievedChunksToLlmAndReturnsThemAsSources()
+    public async Task AnalyzeAsync_PassesRetrievedChunksToLlmAsContext()
     {
         // Arrange
         var llmClient = Substitute.For<ILlmClient>();
@@ -93,9 +93,7 @@ public class ArchitectureReviewServiceTests
         await llmClient.Received(1).InvokeAsync(
             Arg.Is<string>(p => p.Contains("<context>") && p.Contains("Requirement 8.2.2: IDOR text") && p.Contains("id=\"8.2.2\"")),
             Arg.Any<CancellationToken>());
-        Assert.Equal(2, result.Sources.Count);
-        Assert.Equal(new ReviewSource("8.2.2", "V8 Authorization > V8.2 General Authorization Design > 8.2.2", 0.612), result.Sources[0]);
-        Assert.Null(result.Sources[1].RequirementId);
+        Assert.Equal("analysis", result.AiSummary);
     }
 
     [Fact]
@@ -114,7 +112,6 @@ public class ArchitectureReviewServiceTests
 
         // Assert
         Assert.Equal("analysis without RAG", result.AiSummary);
-        Assert.Empty(result.Sources);
         await llmClient.Received(1).InvokeAsync(Arg.Is<string>(p => !p.Contains("<context>")), Arg.Any<CancellationToken>());
     }
 

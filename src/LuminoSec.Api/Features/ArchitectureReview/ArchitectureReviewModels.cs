@@ -6,9 +6,9 @@ internal sealed record ArchitectureReviewResult(
     int SecurityScore,
     string SecurityRating,
     string AiSummary,
-    IReadOnlyList<string> Findings,
-    IReadOnlyList<ReviewSource> Sources);
+    IReadOnlyList<string> Findings);
 
-// Knowledge-base excerpt that was given to the LLM for this review.
-// RequirementId is null for non-requirement excerpts (glossary, prose).
-internal sealed record ReviewSource(string? RequirementId, string Section, double Distance);
+// Retrieved knowledge-base excerpts are deliberately NOT part of the response:
+// they are only part of the model's context, not the provenance of the answer
+// (the model also uses its own knowledge), so listing them as "sources" would
+// mislead. Retrieval is observable in the logs and measured with eval-rag.

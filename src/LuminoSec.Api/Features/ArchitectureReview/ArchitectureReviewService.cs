@@ -25,7 +25,6 @@ internal sealed class ArchitectureReviewService(
 
         string aiSummary;
         IReadOnlyList<RuleFinding> findings;
-        IReadOnlyList<ReviewSource> sources;
         int score;
         string rating;
         try
@@ -34,30 +33,25 @@ internal sealed class ArchitectureReviewService(
             findings = rulesEngine.Evaluate(request.ArchitectureDescription);
             score = securityScorer.Score(findings);
             rating = securityScorer.Rate(score);
-            sources = context
-                .Select(c => new ReviewSource(c.RequirementId, c.Section, Math.Round(c.Distance, 3)))
-                .ToList();
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Architecture analysis failed — returning a fallback result");
             aiSummary = FallbackAiSummary;
             findings = [];
-            sources = [];
             score = 0;
             rating = securityScorer.Rate(score);
         }
 
         logger.LogInformation(
-            "Analysis complete: score {Score} ({Rating}), {FindingCount} findings, {SourceCount} sources",
-            score, rating, findings.Count, sources.Count);
+            "Analysis complete: score {Score} ({Rating}), {FindingCount} findings, {ContextChunks} knowledge-base excerpts in prompt",
+            score, rating, findings.Count, context.Count);
 
         return new ArchitectureReviewResult(
             score,
             rating,
             aiSummary,
-            findings.Select(f => $"[{f.Severity}] {f.RuleId}: {f.Message}").ToList(),
-            sources);
+            findings.Select(f => $"[{f.Severity}] {f.RuleId}: {f.Message}").ToList());
     }
 
     // RAG only enriches the analysis — it must never break it. If embedding or the
