@@ -135,7 +135,7 @@ public class MarkdownChunkerTests
     [Fact]
     public void Chunk_RealAsvsFiles_FindsEveryRequirementAndGlossaryEntry()
     {
-        var directory = Path.Combine(FindRepositoryRoot(), "data", "rag", "asvs");
+        var directory = Path.Combine(RepositoryRoot.Find(), "data", "rag", "asvs");
         var chunks = Directory.GetFiles(directory, "0x*.md")
             .SelectMany(f => MarkdownChunker.Chunk(Source, File.ReadAllText(f)))
             .ToList();
@@ -154,7 +154,7 @@ public class MarkdownChunkerTests
     [Fact]
     public void Chunk_V8Authorization_MatchesSnapshot()
     {
-        var root = FindRepositoryRoot();
+        var root = RepositoryRoot.Find();
         var markdown = File.ReadAllText(Path.Combine(root, "data", "rag", "asvs", "0x17-V8-Authorization.md"));
         var snapshotPath = Path.Combine(root, "tests", "LuminoSec.Api.Tests", "Rag", "Snapshots", "V8-Authorization.chunks.txt");
 
@@ -171,16 +171,5 @@ public class MarkdownChunkerTests
         Assert.True(File.Exists(snapshotPath), $"Snapshot missing: {snapshotPath}. Run tests with UPDATE_SNAPSHOTS=1 to create it.");
         var expected = File.ReadAllText(snapshotPath).ReplaceLineEndings("\n");
         Assert.Equal(expected, actual);
-    }
-
-    private static string FindRepositoryRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "LuminoSec.slnx")))
-        {
-            directory = directory.Parent;
-        }
-
-        return directory?.FullName ?? throw new InvalidOperationException("Repository root (LuminoSec.slnx) not found.");
     }
 }

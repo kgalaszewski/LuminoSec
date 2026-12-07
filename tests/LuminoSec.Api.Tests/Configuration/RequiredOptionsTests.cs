@@ -84,7 +84,7 @@ public class RequiredOptionsTests
     public void RealAppSettings_ContainValidOptionsForEverySection()
     {
         var config = new ConfigurationBuilder()
-            .AddJsonFile(Path.Combine(FindRepositoryRoot(), "src", "LuminoSec.Api", "appsettings.json"))
+            .AddJsonFile(Path.Combine(RepositoryRoot.Find(), "src", "LuminoSec.Api", "appsettings.json"))
             .Build();
 
         var bedrock = config.GetRequiredOptions<BedrockOptions>(BedrockOptions.SectionName);
@@ -92,16 +92,5 @@ public class RequiredOptionsTests
         config.GetRequiredOptions<RagOptions>(RagOptions.SectionName);
 
         Assert.StartsWith("eu.", bedrock.ModelId); // EU inference profile — data residency decision 2026-12-06
-    }
-
-    private static string FindRepositoryRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "LuminoSec.slnx")))
-        {
-            directory = directory.Parent;
-        }
-
-        return directory?.FullName ?? throw new InvalidOperationException("Repository root (LuminoSec.slnx) not found.");
     }
 }
